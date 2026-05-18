@@ -1,8 +1,14 @@
-export type ModeId = "penumbra" | "ember" | "lattice" | "aurora" | "solstice";
+export type ModeId =
+  | "nocturne"
+  | "penumbra"
+  | "ember"
+  | "lattice"
+  | "aurora"
+  | "solstice";
 
 export type ModeMeta = {
   id: ModeId;
-  index: number; // 1..5
+  index: number; // 1..6
   name: string;
   caption: string;
   // Postprocessing targets. These get lerped during crossfades.
@@ -11,14 +17,25 @@ export type ModeMeta = {
   bloomThreshold: number;
   bloomSmoothing: number;
   bloomRadius: number;
-  // Background fill behind the mode in case the mode does not cover edges.
   background: string;
 };
 
 export const MODES: ModeMeta[] = [
   {
-    id: "penumbra",
+    id: "nocturne",
     index: 1,
+    name: "Nocturne",
+    caption: "For sleeping. Almost dark, slowly rearranging.",
+    exposure: 0.25,
+    bloomIntensity: 0.15,
+    bloomThreshold: 0.65,
+    bloomSmoothing: 0.7,
+    bloomRadius: 0.7,
+    background: "#000000",
+  },
+  {
+    id: "penumbra",
+    index: 2,
     name: "Penumbra",
     caption: "A single light, drifting through deep space.",
     exposure: 0.45,
@@ -30,7 +47,7 @@ export const MODES: ModeMeta[] = [
   },
   {
     id: "ember",
-    index: 2,
+    index: 3,
     name: "Ember",
     caption: "Coals breathing, heat rising and cooling.",
     exposure: 0.75,
@@ -42,7 +59,7 @@ export const MODES: ModeMeta[] = [
   },
   {
     id: "lattice",
-    index: 3,
+    index: 4,
     name: "Lattice",
     caption: "Graphs, clouds, and flow. The shape of inference.",
     exposure: 1.0,
@@ -54,7 +71,7 @@ export const MODES: ModeMeta[] = [
   },
   {
     id: "aurora",
-    index: 4,
+    index: 5,
     name: "Aurora",
     caption: "Curtains of slow, continuous light.",
     exposure: 1.25,
@@ -66,7 +83,7 @@ export const MODES: ModeMeta[] = [
   },
   {
     id: "solstice",
-    index: 5,
+    index: 6,
     name: "Solstice",
     caption: "Pure radiance, almost too much to look at.",
     exposure: 1.55,
@@ -86,4 +103,4 @@ export const MODE_BY_INDEX: Record<number, ModeMeta> = Object.fromEntries(
   MODES.map((m) => [m.index, m]),
 );
 
-export const DEFAULT_MODE: ModeId = "penumbra";
+export const DEFAULT_MODE: ModeId = "nocturne";

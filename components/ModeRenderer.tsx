@@ -3,6 +3,7 @@
 import { useReducer } from "react";
 import { useStore, TRANSITION_MS } from "@/lib/store";
 import type { ModeId } from "@/lib/modes";
+import Nocturne from "./modes/Nocturne";
 import Penumbra from "./modes/Penumbra";
 import Ember from "./modes/Ember";
 import Lattice from "./modes/Lattice";
@@ -14,6 +15,8 @@ import { useFrame } from "@react-three/fiber";
 // drives its material(s) for the crossfade.
 function renderMode(id: ModeId, opacity: number) {
   switch (id) {
+    case "nocturne":
+      return <Nocturne key="nocturne" opacity={opacity} />;
     case "penumbra":
       return <Penumbra key="penumbra" opacity={opacity} />;
     case "ember":

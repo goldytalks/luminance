@@ -22,14 +22,13 @@ export default function Overlay() {
     return () => document.body.classList.remove("idle");
   }, [idle]);
 
-  // Keyboard handlers.
+  // Keyboard handlers. Mode keys cover 1..6.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Avoid clobbering text inputs (there are none in this app, but be safe).
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
 
-      if (e.key >= "1" && e.key <= "5") {
+      if (e.key >= "1" && e.key <= "6") {
         const n = parseInt(e.key, 10);
         const meta = MODE_BY_INDEX[n];
         if (meta) setMode(meta.id as ModeId);
@@ -77,24 +76,25 @@ export default function Overlay() {
     <div
       aria-hidden={!visible}
       className={
-        "pointer-events-none fixed inset-0 z-10 select-none font-mono text-[12px] " +
+        "pointer-events-none fixed inset-0 z-10 select-none font-mono " +
         "transition-opacity duration-700 " +
         (visible ? "opacity-100" : "opacity-0")
       }
     >
       {/* Top-left wordmark. */}
-      <div className="absolute left-6 top-5 text-white/70 tracking-[0.3em] uppercase">
+      <div className="absolute left-4 top-4 sm:left-6 sm:top-5 text-[10px] sm:text-[12px] text-white/70 tracking-[0.3em] uppercase">
         Luminance
       </div>
 
       {/* Top-right status line. */}
-      <div className="absolute right-6 top-5 text-white/50 tracking-[0.2em] uppercase">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-5 text-[10px] sm:text-[12px] text-white/50 tracking-[0.2em] uppercase">
         {autoCycle ? "auto cycle on" : "manual"}
       </div>
 
-      {/* Mode selector along the bottom edge. */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
-        <ul className="pointer-events-auto flex items-end gap-8">
+      {/* Mode selector along the bottom. Spacing scales with viewport so the
+          six labels stay readable on a narrow window and breathe on ultrawide. */}
+      <div className="absolute bottom-16 sm:bottom-20 left-0 right-0 flex justify-center px-4">
+        <ul className="pointer-events-auto flex items-end gap-3 sm:gap-6 md:gap-10 lg:gap-14">
           {MODES.map((m) => {
             const active = m.id === currentMode;
             return (
@@ -102,7 +102,7 @@ export default function Overlay() {
                 <button
                   onClick={() => setMode(m.id as ModeId)}
                   className={
-                    "group flex flex-col items-center gap-1 px-2 py-2 transition-colors " +
+                    "group flex flex-col items-center gap-1 px-1 py-2 transition-colors " +
                     (active
                       ? "text-white"
                       : "text-white/40 hover:text-white/80")
@@ -110,15 +110,15 @@ export default function Overlay() {
                   aria-pressed={active}
                   aria-label={`Switch to ${m.name}`}
                 >
-                  <span className="tabular-nums tracking-widest text-[10px]">
+                  <span className="tabular-nums tracking-widest text-[9px] sm:text-[10px]">
                     {String(m.index).padStart(2, "0")}
                   </span>
-                  <span className="uppercase tracking-[0.35em] text-[13px]">
+                  <span className="uppercase tracking-[0.25em] sm:tracking-[0.35em] text-[11px] sm:text-[13px]">
                     {m.name}
                   </span>
                   <span
                     className={
-                      "h-px w-12 transition-all " +
+                      "h-px w-8 sm:w-12 transition-all " +
                       (active ? "bg-white" : "bg-white/20 group-hover:bg-white/40")
                     }
                   />
@@ -129,12 +129,15 @@ export default function Overlay() {
         </ul>
       </div>
 
-      {/* Bottom corners: keybinds and current mode caption. */}
-      <div className="absolute bottom-5 left-6 text-white/40 tracking-[0.2em] uppercase">
-        1 to 5 modes, F fullscreen, space auto cycle, H hide
-      </div>
-      <div className="absolute bottom-5 right-6 max-w-[40ch] text-right text-white/40">
-        {MODES.find((m) => m.id === currentMode)?.caption}
+      {/* Bottom row. On narrow screens, hint and caption stack and shrink so
+          they never overlap the selector above. */}
+      <div className="absolute bottom-3 sm:bottom-5 left-4 right-4 sm:left-6 sm:right-6 flex flex-col sm:flex-row gap-1 sm:gap-4 items-center sm:items-end justify-between text-[10px] sm:text-[12px]">
+        <div className="text-white/40 tracking-[0.2em] uppercase text-center sm:text-left">
+          1 to 6 modes, F fullscreen, space auto cycle, H hide
+        </div>
+        <div className="text-white/40 max-w-[48ch] text-center sm:text-right">
+          {MODES.find((m) => m.id === currentMode)?.caption}
+        </div>
       </div>
     </div>
   );
