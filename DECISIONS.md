@@ -15,11 +15,24 @@ Key choices made while building Luminance. Anything not listed here followed the
 - The crossfade is a true alpha lerp within a single WebGL context. ModeRenderer keeps both the previous and the current mode mounted for 1.5 seconds, drives their material opacity uniforms with a smoothstep ease, then unmounts the previous mode. This avoids the cost of a second canvas and is leak-safe because disposal still happens in each mode's cleanup effect.
 - Postprocessing parameters (bloom intensity, threshold, smoothing, radius, plus tone-mapping exposure) are independently lerped between the two modes' configs by `Post.tsx` so the light gradient transitions structurally, not just by alpha.
 
-## Constellation, the starry-night sleep mode
+## Constellation, the starry-night sleep mode (Stellar Persistence build)
 
-- Added a seventh, most-intricate mode and made it the new default. Constellation is a deep-blue starry sky designed to hold a viewer for hours. It is the densest shader in the project: a layered composition of a vertical-gradient atmosphere, three octaves of domain-warped nebula clouds, a tilted milky-way band with internal nebulosity and bonus star density, four independent star tiers (dust, small, medium, bright) on their own hash grids with their own twinkle rates and color temperatures, bright stars with 4-pointed diffraction spikes and halos, a procedural constellation-line tracery that crossfades between two seeded epochs every ~90 seconds, three northern-lights curtains (green, cyan, magenta-tinged) confined to the upper sky, and one episodic shooting star every ~9 seconds on a randomized path. The whole field rides a 12-second breath cycle.
-- Postprocessing for Constellation runs at exposure 0.55 and bloom 0.55 with a 0.45 luminance threshold so the bright stars and shooting stars sparkle without washing out the dark sky.
-- The default mode is now Constellation. Opening the site fresh starts you in the starry sky.
+- Constellation is now the densest mode in the project. Designed as museum-grade generative night sky meant to run for hours while someone sleeps. The composition is built from ~15 layered systems running on four time scales:
+  - Instantaneous: chromatic per-channel twinkle on bright stars, shooting-star arcs, meteor-shower bursts.
+  - Breath (12 seconds): global brightness modulation.
+  - Drift (minutes): per-curtain aurora fade-in/fade-out, slow comet orbit, constellation pulse.
+  - Epoch (90 seconds to 24 minutes): constellation graph reorganization, hue rotation, whole-sky rotation.
+- Star tiers, in order of rarity: dust, small (twinkle), medium (halo), bright (4-point diffraction spikes, halo, RGB-asynchronous twinkle), supergiant (6-point spikes, color-classified as red giant, blue supergiant, or white).
+- Milky way is a tightly concentrated arc with anisotropic noise: structure stretched along the band axis so dust lanes read as streaks, not spots. Three distant spiral galaxies sit at fixed lens positions with procedural arm structure. Three open star clusters carry their own nebulosity halos and inner star groups.
+- The procedural constellation graph picks anchor cells via a hash threshold, draws segments to neighboring anchors when both pass, highlights anchor stars with soft halos, and crossfades between two seeded epochs every ~90 seconds so the constellation pattern slowly reorganizes.
+- Aurora: six curtain layers (green oxygen 557, teal, violet, magenta, blue, cyan-green) each with its own wander, vertical streamer detail, and ~90-second fade cycle so curtains wake and sleep independently.
+- Long-period comet with separate ion and dust tails (different angles, different colors).
+- Five rolling shooting-star slots plus a meteor-shower burst every ~90 seconds radiating from a procedural radiant.
+- Atmospheric details: airglow band ~25% above horizon, zodiacal light cone from one corner, horizon haze and warmth, vignette, very dark base sky so the structure stands out.
+
+## Cross-browser fullscreen
+
+- The previous F-key handler called `requestFullscreen` on `document.documentElement` directly and silently swallowed errors with `.catch(() => {})`. Some browsers (Safari, older Edge) need vendor-prefixed methods, and synthetic events on stricter browsers reject without a visible click. `lib/fullscreen.ts` now feature-detects every prefix variant for both request and exit, logs rejections to the console instead of swallowing them, and exports a `subscribeFullscreen` helper that listens to every variant of `fullscreenchange`. The overlay also has a visible **Fullscreen** chip in the top-right that calls the same helper, so even browsers that block fullscreen-from-keydown can enter via a click.
 
 ## Nocturne, the sleep mode
 

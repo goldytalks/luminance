@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useStore, AUTO_CYCLE_MS } from "@/lib/store";
 import { MODES, MODE_BY_INDEX, type ModeId } from "@/lib/modes";
 import { useIdle } from "@/lib/useIdle";
+import { toggleFullscreen, isFullscreen, subscribeFullscreen } from "@/lib/fullscreen";
 
 export default function Overlay() {
   const currentMode = useStore((s) => s.currentMode);
@@ -14,6 +15,7 @@ export default function Overlay() {
   const toggleOverlay = useStore((s) => s.toggleOverlay);
 
   const idle = useIdle(4000);
+  const [fs, setFs] = useState(false);
 
   // Cursor hide via body class while idle.
   useEffect(() => {
@@ -22,7 +24,14 @@ export default function Overlay() {
     return () => document.body.classList.remove("idle");
   }, [idle]);
 
-  // Keyboard handlers. Mode keys cover 1..6.
+  // Track fullscreen state for the indicator chip.
+  useEffect(() => {
+    setFs(isFullscreen());
+    return subscribeFullscreen(setFs);
+  }, []);
+
+  // Keyboard handlers. Mode keys cover 1..7. F is handled by the central
+  // toggleFullscreen helper which knows about vendor-prefixed APIs.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -36,11 +45,7 @@ export default function Overlay() {
       }
       if (e.key === "f" || e.key === "F") {
         e.preventDefault();
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {});
-        } else {
-          document.exitFullscreen?.().catch(() => {});
-        }
+        toggleFullscreen();
         return;
       }
       if (e.key === " " || e.code === "Space") {
@@ -86,13 +91,26 @@ export default function Overlay() {
         Luminance
       </div>
 
-      {/* Top-right status line. */}
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-5 text-[10px] sm:text-[12px] text-white/50 tracking-[0.2em] uppercase">
-        {autoCycle ? "auto cycle on" : "manual"}
+      {/* Top-right cluster: fullscreen toggle + cycle status. The fullscreen
+          control is a real button so it works on browsers that block
+          requestFullscreen from synthetic keydown events. */}
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-5 flex items-center gap-3 text-[10px] sm:text-[12px]">
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          aria-label="Toggle fullscreen"
+          aria-pressed={fs}
+          className="pointer-events-auto rounded-sm border border-white/20 px-2 py-1 text-white/70 hover:border-white/60 hover:text-white transition-colors tracking-[0.2em] uppercase"
+        >
+          {fs ? "exit fullscreen" : "fullscreen"}
+        </button>
+        <span className="text-white/50 tracking-[0.2em] uppercase">
+          {autoCycle ? "auto cycle on" : "manual"}
+        </span>
       </div>
 
       {/* Mode selector along the bottom. Spacing scales with viewport so the
-          six labels stay readable on a narrow window and breathe on ultrawide. */}
+          seven labels stay readable on a narrow window and breathe on ultrawide. */}
       <div className="absolute bottom-16 sm:bottom-20 left-0 right-0 flex justify-center px-4">
         <ul className="pointer-events-auto flex items-end gap-3 sm:gap-6 md:gap-10 lg:gap-14">
           {MODES.map((m) => {

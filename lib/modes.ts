@@ -98,15 +98,15 @@ export const MODES: ModeMeta[] = [
     id: "constellation",
     index: 7,
     name: "Constellation",
-    caption: "Deep blue sky, stars, nebulae, and slow northern lights.",
-    // Constellation is a low-light mode but with selective highlights (bright
-    // stars, aurora). A moderate exposure with low bloom threshold keeps the
-    // bright stars sparkling without washing out the dark sky.
-    exposure: 0.55,
-    bloomIntensity: 0.55,
-    bloomThreshold: 0.45,
-    bloomSmoothing: 0.6,
-    bloomRadius: 0.85,
+    caption: "A deep night sky. Galaxies, dust lanes, aurora, a slow comet.",
+    // Sky-floor exposure with selective bright-pixel bloom so the bright
+    // stars, supergiants, comet, shooting stars, and aurora pop while the
+    // base atmosphere and nebulae stay dim and contemplative.
+    exposure: 0.60,
+    bloomIntensity: 0.65,
+    bloomThreshold: 0.55,
+    bloomSmoothing: 0.55,
+    bloomRadius: 0.90,
     background: "#01030a",
   },
 ];
