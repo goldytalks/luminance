@@ -114,7 +114,10 @@ export default function Post() {
       ? smoothLerp(prev.bloomRadius, cur.bloomRadius, progress)
       : cur.bloomRadius;
 
-    gl.toneMappingExposure = exposure;
+    // Apply the user's brightness multiplier on top of the mode's base
+    // exposure. Since tone mapping is the last pass, this scales the entire
+    // final output uniformly (including the bloomed highlights).
+    gl.toneMappingExposure = exposure * s.brightness;
 
     const bloom = bloomRef.current;
     if (bloom) {

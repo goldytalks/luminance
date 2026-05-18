@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useStore, AUTO_CYCLE_MS } from "@/lib/store";
+import {
+  useStore,
+  AUTO_CYCLE_MS,
+  BRIGHTNESS_MIN,
+  BRIGHTNESS_MAX,
+  BRIGHTNESS_STEP,
+} from "@/lib/store";
 import { MODES, MODE_BY_INDEX, type ModeId } from "@/lib/modes";
 import { useIdle } from "@/lib/useIdle";
 import { toggleFullscreen, isFullscreen, subscribeFullscreen } from "@/lib/fullscreen";
@@ -10,9 +16,12 @@ export default function Overlay() {
   const currentMode = useStore((s) => s.currentMode);
   const overlayVisible = useStore((s) => s.overlayVisible);
   const autoCycle = useStore((s) => s.autoCycle);
+  const brightness = useStore((s) => s.brightness);
   const setMode = useStore((s) => s.setMode);
   const toggleAutoCycle = useStore((s) => s.toggleAutoCycle);
   const toggleOverlay = useStore((s) => s.toggleOverlay);
+  const setBrightness = useStore((s) => s.setBrightness);
+  const bumpBrightness = useStore((s) => s.bumpBrightness);
 
   const idle = useIdle(4000);
   const [fs, setFs] = useState(false);
@@ -58,10 +67,22 @@ export default function Overlay() {
         toggleOverlay();
         return;
       }
+      // Brightness: [ dims, ] brightens. Step is BRIGHTNESS_STEP. Shift to
+      // step at 4x for a fast sweep.
+      if (e.key === "[" || e.key === "{") {
+        e.preventDefault();
+        bumpBrightness(-(e.shiftKey ? 4 : 1) * BRIGHTNESS_STEP);
+        return;
+      }
+      if (e.key === "]" || e.key === "}") {
+        e.preventDefault();
+        bumpBrightness((e.shiftKey ? 4 : 1) * BRIGHTNESS_STEP);
+        return;
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [setMode, toggleAutoCycle, toggleOverlay]);
+  }, [setMode, toggleAutoCycle, toggleOverlay, bumpBrightness]);
 
   // Auto-cycle loop.
   useEffect(() => {
@@ -91,10 +112,12 @@ export default function Overlay() {
         Luminance
       </div>
 
-      {/* Top-right cluster: fullscreen toggle + cycle status. The fullscreen
-          control is a real button so it works on browsers that block
-          requestFullscreen from synthetic keydown events. */}
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-5 flex items-center gap-3 text-[10px] sm:text-[12px]">
+      {/* Top-right cluster: fullscreen toggle + brightness slider + cycle
+          status. The fullscreen control is a real button so it works on
+          browsers that block requestFullscreen from synthetic keydown
+          events. The brightness slider is wired straight to the store so
+          dragging it updates exposure on the next render frame. */}
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-5 flex items-center gap-3 sm:gap-4 text-[10px] sm:text-[12px]">
         <button
           type="button"
           onClick={toggleFullscreen}
@@ -104,6 +127,29 @@ export default function Overlay() {
         >
           {fs ? "exit fullscreen" : "fullscreen"}
         </button>
+        <div className="pointer-events-auto flex items-center gap-2">
+          <label
+            htmlFor="brightness-slider"
+            className="text-white/50 tracking-[0.2em] uppercase select-none"
+          >
+            brt
+          </label>
+          <input
+            id="brightness-slider"
+            type="range"
+            min={BRIGHTNESS_MIN}
+            max={BRIGHTNESS_MAX}
+            step={BRIGHTNESS_STEP}
+            value={brightness}
+            onChange={(e) => setBrightness(parseFloat(e.target.value))}
+            aria-label="Brightness"
+            className="w-20 sm:w-28 h-1 cursor-pointer accent-white/80"
+            style={{ accentColor: "rgba(255,255,255,0.8)" }}
+          />
+          <span className="w-9 text-right tabular-nums text-white/60">
+            {brightness.toFixed(2)}
+          </span>
+        </div>
         <span className="text-white/50 tracking-[0.2em] uppercase">
           {autoCycle ? "auto cycle on" : "manual"}
         </span>
@@ -151,7 +197,7 @@ export default function Overlay() {
           they never overlap the selector above. */}
       <div className="absolute bottom-3 sm:bottom-5 left-4 right-4 sm:left-6 sm:right-6 flex flex-col sm:flex-row gap-1 sm:gap-4 items-center sm:items-end justify-between text-[10px] sm:text-[12px]">
         <div className="text-white/40 tracking-[0.2em] uppercase text-center sm:text-left">
-          1 to 7 modes, F fullscreen, space auto cycle, H hide
+          1 to 7 modes, F fullscreen, [ ] brightness, space auto cycle, H hide
         </div>
         <div className="text-white/40 max-w-[48ch] text-center sm:text-right">
           {MODES.find((m) => m.id === currentMode)?.caption}
