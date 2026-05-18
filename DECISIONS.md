@@ -15,6 +15,12 @@ Key choices made while building Luminance. Anything not listed here followed the
 - The crossfade is a true alpha lerp within a single WebGL context. ModeRenderer keeps both the previous and the current mode mounted for 1.5 seconds, drives their material opacity uniforms with a smoothstep ease, then unmounts the previous mode. This avoids the cost of a second canvas and is leak-safe because disposal still happens in each mode's cleanup effect.
 - Postprocessing parameters (bloom intensity, threshold, smoothing, radius, plus tone-mapping exposure) are independently lerped between the two modes' configs by `Post.tsx` so the light gradient transitions structurally, not just by alpha.
 
+## Constellation, the starry-night sleep mode
+
+- Added a seventh, most-intricate mode and made it the new default. Constellation is a deep-blue starry sky designed to hold a viewer for hours. It is the densest shader in the project: a layered composition of a vertical-gradient atmosphere, three octaves of domain-warped nebula clouds, a tilted milky-way band with internal nebulosity and bonus star density, four independent star tiers (dust, small, medium, bright) on their own hash grids with their own twinkle rates and color temperatures, bright stars with 4-pointed diffraction spikes and halos, a procedural constellation-line tracery that crossfades between two seeded epochs every ~90 seconds, three northern-lights curtains (green, cyan, magenta-tinged) confined to the upper sky, and one episodic shooting star every ~9 seconds on a randomized path. The whole field rides a 12-second breath cycle.
+- Postprocessing for Constellation runs at exposure 0.55 and bloom 0.55 with a 0.45 luminance threshold so the bright stars and shooting stars sparkle without washing out the dark sky.
+- The default mode is now Constellation. Opening the site fresh starts you in the starry sky.
+
 ## Nocturne, the sleep mode
 
 - Added a sixth mode tuned for running overnight on a wall display in a dark room. The brief specified five modes; this one slots in at the bottom of the light gradient (exposure 0.25, bloom 0.15) so Penumbra still has its place as the contemplative low-light mode but is no longer the absolute floor. The palette is locked to amber/ruby rather than the warm white of Penumbra because long-wavelength light is friendlier to circadian rhythm.

@@ -9,6 +9,7 @@ import Ember from "./modes/Ember";
 import Lattice from "./modes/Lattice";
 import Aurora from "./modes/Aurora";
 import Solstice from "./modes/Solstice";
+import Constellation from "./modes/Constellation";
 import { useFrame } from "@react-three/fiber";
 
 // One props-driven entry per mode. Each component takes a numeric opacity that
@@ -27,6 +28,8 @@ function renderMode(id: ModeId, opacity: number) {
       return <Aurora key="aurora" opacity={opacity} />;
     case "solstice":
       return <Solstice key="solstice" opacity={opacity} />;
+    case "constellation":
+      return <Constellation key="constellation" opacity={opacity} />;
   }
 }
 

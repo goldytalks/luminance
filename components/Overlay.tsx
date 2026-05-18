@@ -28,7 +28,7 @@ export default function Overlay() {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
 
-      if (e.key >= "1" && e.key <= "6") {
+      if (e.key >= "1" && e.key <= "7") {
         const n = parseInt(e.key, 10);
         const meta = MODE_BY_INDEX[n];
         if (meta) setMode(meta.id as ModeId);
@@ -133,7 +133,7 @@ export default function Overlay() {
           they never overlap the selector above. */}
       <div className="absolute bottom-3 sm:bottom-5 left-4 right-4 sm:left-6 sm:right-6 flex flex-col sm:flex-row gap-1 sm:gap-4 items-center sm:items-end justify-between text-[10px] sm:text-[12px]">
         <div className="text-white/40 tracking-[0.2em] uppercase text-center sm:text-left">
-          1 to 6 modes, F fullscreen, space auto cycle, H hide
+          1 to 7 modes, F fullscreen, space auto cycle, H hide
         </div>
         <div className="text-white/40 max-w-[48ch] text-center sm:text-right">
           {MODES.find((m) => m.id === currentMode)?.caption}

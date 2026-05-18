@@ -15,7 +15,7 @@ Open http://localhost:3000.
 
 ## Controls
 
-- 1, 2, 3, 4, 5, 6 switch modes
+- 1, 2, 3, 4, 5, 6, 7 switch modes
 - F toggles fullscreen
 - Space toggles auto cycle (rotates modes every 5 minutes for a wall display)
 - H hides or shows the overlay
@@ -33,6 +33,7 @@ The modes are intentionally arranged as a single gradient of light from low to h
 4. **Lattice** — The research mode. Drifting node-and-edge graph, latent point cloud, and flow field, in cool monochrome with a magenta accent. Medium bloom.
 5. **Aurora** — Stacked curtains of light driven by domain-warped noise. High diffuse bloom.
 6. **Solstice** — Maximum light. Two drifting suns over a caustic field, near-overexposed but with internal structure. Highest bloom and exposure.
+7. **Constellation** — A starry-night sky for sleeping. Deep blue gradient atmosphere, three octaves of drifting nebulae, a tilted milky-way band, four star tiers (dust, small, medium, and bright stars with 4-pointed diffraction spikes), procedural constellation-line tracery that reorganizes every ~90 seconds, three northern-lights curtains in green, cyan, and magenta, and episodic shooting stars roughly every nine seconds. The whole composition rides a 12-second breath cycle.
 
 ## Targets
 

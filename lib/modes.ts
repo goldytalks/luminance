@@ -4,11 +4,12 @@ export type ModeId =
   | "ember"
   | "lattice"
   | "aurora"
-  | "solstice";
+  | "solstice"
+  | "constellation";
 
 export type ModeMeta = {
   id: ModeId;
-  index: number; // 1..6
+  index: number; // 1..7
   name: string;
   caption: string;
   // Postprocessing targets. These get lerped during crossfades.
@@ -93,6 +94,21 @@ export const MODES: ModeMeta[] = [
     bloomRadius: 0.95,
     background: "#0a0703",
   },
+  {
+    id: "constellation",
+    index: 7,
+    name: "Constellation",
+    caption: "Deep blue sky, stars, nebulae, and slow northern lights.",
+    // Constellation is a low-light mode but with selective highlights (bright
+    // stars, aurora). A moderate exposure with low bloom threshold keeps the
+    // bright stars sparkling without washing out the dark sky.
+    exposure: 0.55,
+    bloomIntensity: 0.55,
+    bloomThreshold: 0.45,
+    bloomSmoothing: 0.6,
+    bloomRadius: 0.85,
+    background: "#01030a",
+  },
 ];
 
 export const MODE_BY_ID: Record<ModeId, ModeMeta> = Object.fromEntries(
@@ -103,4 +119,6 @@ export const MODE_BY_INDEX: Record<number, ModeMeta> = Object.fromEntries(
   MODES.map((m) => [m.index, m]),
 );
 
-export const DEFAULT_MODE: ModeId = "nocturne";
+// Constellation is the new sleep-time default: deep blue sky designed to
+// hold a viewer for hours.
+export const DEFAULT_MODE: ModeId = "constellation";
