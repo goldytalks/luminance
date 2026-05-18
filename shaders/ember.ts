@@ -1,4 +1,4 @@
-import { fullscreenVert, aspectUv, hashGlsl, simplex3Glsl, palette } from "./common";
+import { fullscreenVert, aspectUv, hashGlsl, simplex3Glsl } from "./common";
 
 export const emberVert = fullscreenVert;
 
@@ -14,7 +14,20 @@ export const emberFrag = /* glsl */ `
   ${aspectUv}
   ${hashGlsl}
   ${simplex3Glsl}
-  ${palette}
+
+  // Warm-only color ramp: dark coal, red ember, orange flame, cream tip.
+  // Explicit stops avoid the rainbow wrap that IQ palettes produce when the
+  // cosine sweep crosses pi for any channel.
+  vec3 emberRamp(float t) {
+    t = clamp(t, 0.0, 1.2);
+    vec3 c0 = vec3(0.030, 0.005, 0.000);
+    vec3 c1 = vec3(0.450, 0.060, 0.020);
+    vec3 c2 = vec3(0.950, 0.420, 0.110);
+    vec3 c3 = vec3(1.150, 0.880, 0.520);
+    if (t < 0.4) return mix(c0, c1, t / 0.4);
+    if (t < 0.75) return mix(c1, c2, (t - 0.4) / 0.35);
+    return mix(c2, c3, clamp((t - 0.75) / 0.45, 0.0, 1.0));
+  }
 
   // Domain-warped heat density. Higher values are hotter (brighter, more orange).
   float heat(vec2 p, float t) {
@@ -59,16 +72,11 @@ export const emberFrag = /* glsl */ `
     // Normalize: typical fbm range about -1..1.
     float t = clamp(h * 0.9 + 0.25, 0.0, 1.6);
 
-    // Warm-to-cool ember palette using IQ palette.
-    vec3 ember = iqPalette(
-      0.05 + 0.45 * t,
-      vec3(0.10, 0.05, 0.03),
-      vec3(0.85, 0.40, 0.20),
-      vec3(1.0, 1.0, 1.0),
-      vec3(0.00, 0.20, 0.40)
-    );
-    // Hot core boost.
-    ember += vec3(0.6, 0.25, 0.05) * pow(max(t - 0.7, 0.0), 2.0);
+    // Warm ember ramp.
+    vec3 ember = emberRamp(t);
+    // Hot core boost so embers at the very brightest end push above 1.0 and
+    // catch bloom strongly.
+    ember += vec3(0.6, 0.25, 0.05) * pow(max(t - 0.85, 0.0), 2.0);
 
     // Cool falloff at the top (smoke fading to dark).
     float topFade = smoothstep(1.6, -0.2, p.y);

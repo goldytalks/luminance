@@ -134,8 +134,10 @@ export const simplex3Glsl = /* glsl */ `
 `;
 
 // Inigo Quilez palette function (https://iquilezles.org/articles/palettes/).
+// The base form can produce negative channel values; we clamp at zero so
+// downstream additive blending and tone mapping never see negative HDR.
 export const palette = /* glsl */ `
   vec3 iqPalette(float t, vec3 a, vec3 b, vec3 c, vec3 d) {
-    return a + b * cos(6.28318 * (c * t + d));
+    return max(a + b * cos(6.28318 * (c * t + d)), vec3(0.0));
   }
 `;

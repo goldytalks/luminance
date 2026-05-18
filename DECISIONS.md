@@ -4,12 +4,20 @@ Key choices made while building Luminance. Anything not listed here followed the
 
 ## Stack pins
 
-- Next.js 15, React 18.3, three 0.169, @react-three/fiber 8.17, @react-three/drei 9.117, @react-three/postprocessing 2.16, postprocessing 6.36, zustand 4.5. These versions are a known-good combination at build time. React 18 is preferred over React 19 because R3F v8 has the most stable surface for the rendering patterns used here and avoids any surprises around concurrent rendering during long sessions.
+- Next.js 15.5, React 19.1, three 0.169, @react-three/fiber 9.4, @react-three/drei 10.7, postprocessing 6.36, zustand 4.5. The first deploy ran on Next 15 + React 18.3 + R3F v8 but crashed at runtime: R3F v8's events module reads React internals (`ReactCurrentOwner`) that Next 15 + React 18.3 no longer surfaces the way fiber 8 expects. Aligning the whole stack to React 19 + R3F v9 fixed that. Three.js stays at 0.169 because it's what fiber 9 was last tested against in this dependency tree.
+
+## Why postprocessing is wired directly, not via @react-three/postprocessing
+
+- The JSX wrapper `@react-three/postprocessing` (v3.0.4) crashed during commit with `Converting circular structure to JSON` on a Three.js Object3D parent/children cycle. The wrapper's reconciliation path calls `JSON.stringify` on something that holds a scene reference. We bypass it: `components/Post.tsx` creates the `EffectComposer`, `RenderPass`, `BloomEffect`, and `ToneMappingEffect` directly from the `postprocessing` library inside a `useEffect`, then takes over the R3F render loop at `useFrame` priority 1 so the composer is the only thing that produces pixels. All passes are disposed on unmount.
 
 ## Crossfade
 
 - The crossfade is a true alpha lerp within a single WebGL context. ModeRenderer keeps both the previous and the current mode mounted for 1.5 seconds, drives their material opacity uniforms with a smoothstep ease, then unmounts the previous mode. This avoids the cost of a second canvas and is leak-safe because disposal still happens in each mode's cleanup effect.
 - Postprocessing parameters (bloom intensity, threshold, smoothing, radius, plus tone-mapping exposure) are independently lerped between the two modes' configs by `Post.tsx` so the light gradient transitions structurally, not just by alpha.
+
+## Ember warm-only palette
+
+- Ember uses an explicit four-stop warm ramp (dark coal, red ember, orange flame, cream tip) instead of an IQ cosine palette. IQ palettes wrap into greens and blues whenever a channel's cosine sweep crosses pi, which gave the heat field a neon-green look at high heat values. The shared `iqPalette` helper (used by Aurora and Solstice, where the cool/warm ranges stay within their cosine arcs) was hardened to clamp negative channel values at zero so additive blending never sees negative HDR.
 
 ## Why ACES filmic tone mapping
 
